@@ -21,14 +21,14 @@ All contributions must include the appropriate license header at the top of each
 git clone https://github.com/unstable-studios/threedepth.git
 cd threedepth
 
-# Install dependencies
-npm install
+# Install dependencies (pnpm version comes from packageManager; run `corepack enable` once)
+pnpm install
 
 # Start development server
-npm run dev
+pnpm dev
 
 # Build for production
-npm run build
+pnpm build
 ```
 
 ## Making Changes
@@ -60,8 +60,9 @@ All new `.ts` and `.tsx` files must include the AGPL-3.0 license header:
 
 ### 4. Test Your Changes
 
-- Test locally with `npm run dev`
-- Test production build with `npm run build && npm run preview`
+- Test locally with `pnpm dev`
+- Run the tests with `pnpm test`
+- Test production build with `pnpm preview`
 - Ensure no console errors or warnings
 - Test in multiple browsers if possible
 
@@ -90,8 +91,10 @@ Fix depth range slider precision (#123)
 
 2. **Run final checks**:
    ```bash
-   npm run lint
-   npm run build
+   pnpm lint
+   pnpm typecheck
+   pnpm test
+   pnpm build
    ```
 
 3. **Push to your fork**:

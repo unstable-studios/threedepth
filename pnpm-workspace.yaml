@@ -1,0 +1,9 @@
+# Install scripts that run; pnpm 11+ fails the install on any not listed.
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+# One wrangler: @cloudflare/vite-plugin pins an exact wrangler version of its
+# own, so point it at the root's instead of installing a second copy.
+overrides:
+  wrangler: $wrangler
