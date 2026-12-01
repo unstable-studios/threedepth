@@ -1,45 +1,41 @@
-# .github/workflows/ci.yml
 name: CI
 
 on:
   pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+    # No base-branch filter: stacked PRs target their parent branch, not main,
+    # and a filter here would leave every layer above the first unchecked.
+    types: [opened, synchronize, reopened]
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
-    name: Build & Test
-    runs-on: ubuntu-latest
-
+  # Lint, typecheck, build, a deploy dry run and tests (shared workflow).
+  ci:
     permissions:
       contents: read
+      pull-requests: read
+    uses: unstable-studios/.github/.github/workflows/ci.yml@main
+    with:
+      node-version: "24"
+      pnpm-version: "" # read from "packageManager" in package.json
+      lint-script: "pnpm lint"
+      typecheck-script: "pnpm typecheck"
+      build-script: "pnpm build"
+      # Catches deploy-time breaks before merge; needs no Cloudflare credentials.
+      post-build-script: "pnpm deploy:check"
+      test-script: "pnpm test"
 
+  # Stable name for the "Build & Test" check the main branch ruleset requires.
+  gate:
+    name: Build & Test
+    if: always()
+    needs: [ci]
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
+      - run: |
+          if [ "$CI" = "success" ]; then exit 0; fi
+          echo "CI failed: $CI"
+          exit 1
         env:
-          CI: true
-
-      - name: Lint
-        run: npm run lint
-        env:
-          CI: true
-
-      - name: Build
-        run: npm run build
-        env:
-          CI: true
+          CI: ${{ needs.ci.result }}
