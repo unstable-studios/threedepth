@@ -1,0 +1,19 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The called job uses the release app's token, not GITHUB_TOKEN.
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    uses: unstable-studios/.github/.github/workflows/release-please.yml@main
+    with:
+      # The release app's key is only in the environment `release`, which only
+      # main can use, so pull requests can't mint a token that pushes tags.
+      environment: release
+    secrets: inherit
