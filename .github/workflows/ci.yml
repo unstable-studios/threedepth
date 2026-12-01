@@ -10,8 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  # Release Please PRs only change the version and changelog: check those.
+  release-pr:
+    if: startsWith(github.head_ref, 'release-please--')
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: unstable-studios/.github/.github/workflows/release-pr-check.yml@main
+
   # Lint, typecheck, build, a deploy dry run and tests (shared workflow).
   ci:
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     permissions:
       contents: read
       pull-requests: read
@@ -30,12 +39,14 @@ jobs:
   gate:
     name: Build & Test
     if: always()
-    needs: [ci]
+    needs: [release-pr, ci]
     runs-on: ubuntu-latest
     steps:
       - run: |
-          if [ "$CI_RESULT" = "success" ]; then exit 0; fi
-          echo "CI failed: $CI_RESULT"
+          # Release PRs: release-pr must pass. Other PRs: ci must pass.
+          if [ "$RELEASE_PR" = "success" ] || [ "$CI_RESULT" = "success" ]; then exit 0; fi
+          echo "CI failed: ci=$CI_RESULT release-pr=$RELEASE_PR"
           exit 1
         env:
+          RELEASE_PR: ${{ needs.release-pr.result }}
           CI_RESULT: ${{ needs.ci.result }}
