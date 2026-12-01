@@ -1,0 +1,26 @@
+name: Deploy
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  # Build and deploy the Worker to threedepth.com (shared workflow).
+  deploy:
+    uses: unstable-studios/.github/.github/workflows/deploy-cloudflare.yml@main
+    with:
+      node-version: "24"
+      pnpm-version: "" # read from "packageManager" in package.json
+      build-script: "pnpm build"
+      doppler-project: threedepth
+      doppler-config: prod
+      # Doppler's masked values become Worker secrets and the rest Worker vars.
+      sync-doppler-secrets: true
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

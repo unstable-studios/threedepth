@@ -1,0 +1,3 @@
+setup:
+  project: threedepth
+  config: prod
