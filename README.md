@@ -27,18 +27,19 @@ ThreeDepth simplifies this process by letting you interactively preview, customi
 
 ## Development
 
+Needs Node.js 22.23.5 or later and pnpm (the version is pinned in `packageManager`; `corepack enable` picks it up).
+
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Start dev server
-npm run dev
+pnpm dev
 
-# Build for production
-npm run build
-
-# Deploy to Cloudflare Workers
-npm run deploy
+# Typecheck, test and build
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
 ## Tech Stack

@@ -1,0 +1,6 @@
+# ThreeDepth - Local Development Environment Variables
+# Copy this file to .dev.vars and fill in your values.
+#
+# The Worker has no secrets or variables today; `pnpm dev` runs without a .dev.vars.
+# Add any new Worker variable here (with an empty or example value) as well as in
+# wrangler.jsonc or Doppler.

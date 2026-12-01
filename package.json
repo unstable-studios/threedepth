@@ -3,12 +3,20 @@
 	"private": true,
 	"version": "1.0.0",
 	"type": "module",
+	"packageManager": "pnpm@12.23.0",
+	"engines": {
+		"node": ">=22.23.5"
+	},
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"lint": "eslint .",
-		"preview": "npm run build && vite preview",
-		"deploy": "npm run build && wrangler deploy",
+		"typecheck": "tsc -b",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"preview": "pnpm run build && vite preview",
+		"deploy": "pnpm run build && wrangler deploy",
+		"deploy:check": "wrangler deploy --dry-run",
 		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
@@ -42,6 +50,7 @@
 		"typescript-eslint": "^8.48.1",
 		"vite": "^7.3.8",
 		"vite-plugin-svgr": "^4.5.0",
-		"wrangler": "^4.169.0"
+		"vitest": "^4.1.12",
+		"wrangler": "catalog:"
 	}
 }
