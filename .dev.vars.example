@@ -3,4 +3,4 @@
 #
 # The Worker has no secrets or variables today; `pnpm dev` runs without a .dev.vars.
 # Add any new Worker variable here (with an empty or example value) as well as in
-# wrangler.jsonc or Doppler.
+# wrangler.jsonc (vars) or as a Worker secret.
