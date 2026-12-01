@@ -15,7 +15,6 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"preview": "pnpm run build && vite preview",
-		"deploy": "pnpm run build && wrangler deploy",
 		"deploy:check": "wrangler deploy --dry-run",
 		"cf-typegen": "wrangler types"
 	},
