@@ -42,9 +42,8 @@ bindings, so calling its `fetch` directly is enough for a smoke test.
 
 ## Dependencies
 
-- One wrangler: `@cloudflare/vite-plugin` pins its own exact wrangler, so
-  `pnpm-workspace.yaml` overrides it with the root's version. Bump wrangler in
-  `package.json` only.
+- One wrangler: its version lives in the `catalog` in `pnpm-workspace.yaml`, and an
+  override points `@cloudflare/vite-plugin`'s own exact pin at it. Bump wrangler there.
 - Install scripts that may run are listed under `allowBuilds` in `pnpm-workspace.yaml`;
   pnpm fails the install on any other.
 - Renovate uses the org preset (`renovate.json`).
