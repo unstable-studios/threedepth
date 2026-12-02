@@ -56,6 +56,15 @@ release PR open on `main` from conventional commits. Merging it bumps `package.j
 release PR by hand. The workflow uses the org release app, whose key lives in the `release`
 environment.
 
+## Deploys
+
+A `v*` tag runs `.github/workflows/deploy.yml`, which calls the org's shared
+`deploy-cloudflare.yml`: it builds and runs `wrangler deploy` in the GitHub environment
+`production`. It needs that environment's `CLOUDFLARE_API_TOKEN` secret and the
+`CLOUDFLARE_ACCOUNT_ID` variable; there is no Doppler, since the Worker reads no vars or secrets. PRs only run
+`wrangler deploy --dry-run` in CI. Until Cloudflare Workers Builds is turned off for this
+Worker, every push to `main` also deploys through it. Don't deploy from a laptop.
+
 ## Conventions
 
 - Every new `.ts`/`.tsx` file starts with the AGPL-3.0 header (see CONTRIBUTING.md).
