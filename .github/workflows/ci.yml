@@ -10,8 +10,27 @@ permissions:
   contents: read
 
 jobs:
+  # Release Please PRs only change the version and changelog: check those.
+  # A PR counts as one only when the branch prefix, the release app as author
+  # and a same-repo head all hold, so a fork or any other branch named
+  # release-please--* still gets full CI.
+  release-pr:
+    if: >-
+      startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.user.login == 'unstable-studios-release[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: unstable-studios/.github/.github/workflows/release-pr-check.yml@main
+
   # Lint, typecheck, build, a deploy dry run and tests (shared workflow).
   ci:
+    # Exact negation of release-pr's condition.
+    if: >-
+      ${{ !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.user.login == 'unstable-studios-release[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository) }}
     permissions:
       contents: read
       pull-requests: read
@@ -30,12 +49,19 @@ jobs:
   gate:
     name: Build & Test
     if: always()
-    needs: [ci]
+    needs: [release-pr, ci]
     runs-on: ubuntu-latest
     steps:
       - run: |
-          if [ "$CI_RESULT" = "success" ]; then exit 0; fi
-          echo "CI failed: $CI_RESULT"
+          # Release PRs: release-pr must pass. Every other PR: ci must pass.
+          if [ "$IS_RELEASE_PR" = "true" ]; then
+            [ "$RELEASE_PR" = "success" ] && exit 0
+          else
+            [ "$CI_RESULT" = "success" ] && exit 0
+          fi
+          echo "CI failed: release PR=$IS_RELEASE_PR ci=$CI_RESULT release-pr=$RELEASE_PR"
           exit 1
         env:
+          IS_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'unstable-studios-release[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
+          RELEASE_PR: ${{ needs.release-pr.result }}
           CI_RESULT: ${{ needs.ci.result }}

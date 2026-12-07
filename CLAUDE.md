@@ -48,6 +48,14 @@ bindings, so calling its `fetch` directly is enough for a smoke test.
   pnpm fails the install on any other.
 - Renovate uses the org preset (`renovate.json`).
 
+## Releases
+
+Release Please (`.github/workflows/release-please.yml`, the org's shared workflow) keeps a
+release PR open on `main` from conventional commits. Merging it bumps `package.json` and
+`.release-please-manifest.json`, updates `CHANGELOG.md`, and tags `vX.Y.Z`. Don't edit the
+release PR by hand. The workflow uses the org release app, whose key lives in the `release`
+environment.
+
 ## Conventions
 
 - Every new `.ts`/`.tsx` file starts with the AGPL-3.0 header (see CONTRIBUTING.md).
