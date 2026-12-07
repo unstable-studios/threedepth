@@ -1,0 +1,24 @@
+name: Deploy
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  # Build and deploy the Worker to threedepth.com (shared workflow).
+  deploy:
+    uses: unstable-studios/.github/.github/workflows/deploy-cloudflare.yml@main
+    with:
+      node-version: "24"
+      pnpm-version: "" # read from "packageManager" in package.json
+      build-script: "pnpm build"
+      # No Doppler: the Worker reads no vars or secrets, so the deploy only
+      # needs Cloudflare credentials.
+    # CLOUDFLARE_API_TOKEN is a secret of the GitHub environment `production`,
+    # which only the called job can read, so it isn't passed by name here; the
+    # account ID comes from the CLOUDFLARE_ACCOUNT_ID variable.
+    secrets: inherit
