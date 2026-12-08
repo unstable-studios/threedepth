@@ -65,3 +65,21 @@ jobs:
           IS_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'unstable-studios-release[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
           RELEASE_PR: ${{ needs.release-pr.result }}
           CI_RESULT: ${{ needs.ci.result }}
+
+  # The check the "CI gate" ruleset requires. It runs on every PR: it passes
+  # when full CI passed, or on a release PR when the release check passed.
+  # A skipped or cancelled job counts as a failure unless the other passed.
+  # It replaces "Build & Test" once the ruleset requires it instead.
+  ci-gate:
+    if: always()
+    needs: [release-pr, ci]
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$RELEASE_PR" = "success" ] || [ "$CI" = "success" ]; then exit 0; fi
+          echo "::error::CI gate failed: ci=$CI release-pr=$RELEASE_PR"
+          exit 1
+        env:
+          RELEASE_PR: ${{ needs.release-pr.result }}
+          CI: ${{ needs.ci.result }}
