@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.10](https://github.com/unstable-studios/threedepth/compare/v1.1.9...v1.1.10) (2026-12-08)
+
+
+### CI/CD
+
+* add an always-run ci-gate check ([d1d9812](https://github.com/unstable-studios/threedepth/commit/d1d9812c28a6cc9e08afca9dcde71a48a54afd50))
+* add an always-run ci-gate check ([#35](https://github.com/unstable-studios/threedepth/issues/35)) ([f3e3d74](https://github.com/unstable-studios/threedepth/commit/f3e3d74e1232368f466b976bbecfea18825be5ca))
+
 ## [1.1.9](https://github.com/unstable-studios/threedepth/compare/v1.1.8...v1.1.9) (2026-12-07)
 
 
