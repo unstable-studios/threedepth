@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.11](https://github.com/unstable-studios/threedepth/compare/v1.1.10...v1.1.11) (2026-12-14)
+
+
+### CI/CD
+
+* one ci job, drop the release and gate jobs ([f28600f](https://github.com/unstable-studios/threedepth/commit/f28600f26024cba394e7654ad3515eeb13c19a9e))
+* one ci job, drop the release and gate jobs ([#37](https://github.com/unstable-studios/threedepth/issues/37)) ([636be52](https://github.com/unstable-studios/threedepth/commit/636be5281fb69feacf89e386cfb08e1e5846ec51))
+
 ## [1.1.10](https://github.com/unstable-studios/threedepth/compare/v1.1.9...v1.1.10) (2026-12-08)
 
 
