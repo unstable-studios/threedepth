@@ -10,27 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  # Release Please PRs only change the version and changelog: check those.
-  # A PR counts as one only when the branch prefix, the release app as author
-  # and a same-repo head all hold, so a fork or any other branch named
-  # release-please--* still gets full CI.
-  release-pr:
-    if: >-
-      startsWith(github.head_ref, 'release-please--')
-      && github.event.pull_request.user.login == 'unstable-studios-release[bot]'
-      && github.event.pull_request.head.repo.full_name == github.repository
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: unstable-studios/.github/.github/workflows/release-pr-check.yml@main
-
   # Lint, typecheck, build, a deploy dry run and tests (shared workflow).
+  # Its check, "ci / CI", is the one the ruleset requires. Release PRs and
+  # docs-only PRs are handled inside it: no if: here, and no gate job.
   ci:
-    # Exact negation of release-pr's condition.
-    if: >-
-      ${{ !(startsWith(github.head_ref, 'release-please--')
-      && github.event.pull_request.user.login == 'unstable-studios-release[bot]'
-      && github.event.pull_request.head.repo.full_name == github.repository) }}
     permissions:
       contents: read
       pull-requests: read
@@ -44,42 +27,3 @@ jobs:
       # Catches deploy-time breaks before merge; needs no Cloudflare credentials.
       post-build-script: "pnpm deploy:check"
       test-script: "pnpm test"
-
-  # Stable name for the "Build & Test" check the main branch ruleset requires.
-  gate:
-    name: Build & Test
-    if: always()
-    needs: [release-pr, ci]
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          # Release PRs: release-pr must pass. Every other PR: ci must pass.
-          if [ "$IS_RELEASE_PR" = "true" ]; then
-            [ "$RELEASE_PR" = "success" ] && exit 0
-          else
-            [ "$CI_RESULT" = "success" ] && exit 0
-          fi
-          echo "CI failed: release PR=$IS_RELEASE_PR ci=$CI_RESULT release-pr=$RELEASE_PR"
-          exit 1
-        env:
-          IS_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'unstable-studios-release[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
-          RELEASE_PR: ${{ needs.release-pr.result }}
-          CI_RESULT: ${{ needs.ci.result }}
-
-  # The check the "CI gate" ruleset requires. It runs on every PR: it passes
-  # when full CI passed, or on a release PR when the release check passed.
-  # A skipped or cancelled job counts as a failure unless the other passed.
-  # It replaces "Build & Test" once the ruleset requires it instead.
-  ci-gate:
-    if: always()
-    needs: [release-pr, ci]
-    permissions: {}
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          if [ "$RELEASE_PR" = "success" ] || [ "$CI" = "success" ]; then exit 0; fi
-          echo "::error::CI gate failed: ci=$CI release-pr=$RELEASE_PR"
-          exit 1
-        env:
-          RELEASE_PR: ${{ needs.release-pr.result }}
-          CI: ${{ needs.ci.result }}
